@@ -22,6 +22,7 @@ const db = getFirestore(app);
 const STORAGE_KEY = "budget-overzicht-transactions";
 const SYNC_CODE_KEY = "budget-overzicht-sync-code";
 
+const toastEl = document.getElementById("toast");
 const form = document.getElementById("transaction-form");
 const descriptionInput = document.getElementById("description");
 const amountInput = document.getElementById("amount");
@@ -138,6 +139,17 @@ function formatCurrency(value) {
 function formatDate(value) {
   const date = new Date(value);
   return date.toLocaleDateString("nl-NL", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+let toastTimeout = null;
+
+function showToast(message, variant) {
+  clearTimeout(toastTimeout);
+  toastEl.textContent = message;
+  toastEl.className = "toast show" + (variant ? ` ${variant}` : "");
+  toastTimeout = setTimeout(() => {
+    toastEl.classList.remove("show");
+  }, 2500);
 }
 
 function excelDateToIso(value) {
@@ -539,6 +551,10 @@ function addTransaction(description, amount, date, type, category, account, inte
     internal: internal || undefined,
   });
   persist();
+
+  const verb = type === "income" ? "bijgeschreven" : "afgeschreven";
+  const suffix = internal ? " (intern)" : "";
+  showToast(`✓ ${formatCurrency(amount)} ${verb}${suffix}`, type);
 }
 
 function deleteTransaction(id) {
