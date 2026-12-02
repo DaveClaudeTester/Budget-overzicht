@@ -83,8 +83,8 @@ const EXPENSE_KEYWORDS = [
   ["gezondheid", /apotheek|huisarts|tandarts|zorgverzekeraar|zilveren kruis|\bcz\b|\bvgz\b|menzis|fysio|zekur|unive/i],
   ["horeca", /cafe|café|restaurant|mcdonald|\bkfc\b|pathe|bioscoop|domino|thuisbezorgd|deliveroo|sumup/i],
   ["kleding", /h&m|zara|primark|wehkamp|zalando|bijenkorf|c&a\b/i],
-  ["kinderopvang", /kinderopvang|kinderdagverblijf|peuterspeelzaal|\bbso\b|kazerne/i],
-  ["alimentatie", /alimentatie|cawaling/i],
+  ["kinderopvang", /kinderopvang|kinderdagverblijf|peuterspeelzaal|\bbso\b/i],
+  ["alimentatie", /alimentatie/i],
 ];
 
 const INCOME_KEYWORDS = [
