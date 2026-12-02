@@ -64,6 +64,8 @@ const EXPENSE_CATEGORIES = [
   { id: "gezondheid", label: "Gezondheid", color: "#e87ba4" },
   { id: "horeca", label: "Horeca & uitjes", color: "#008300" },
   { id: "kleding", label: "Kleding & shopping", color: "#4a3aa7" },
+  { id: "kinderopvang", label: "Kinderopvang", color: "#7c5e3c" },
+  { id: "alimentatie", label: "Alimentatie/bijdrage", color: "#6b7280" },
   { id: "overig", label: "Overig", color: "#e34948" },
 ];
 
@@ -76,11 +78,13 @@ const INCOME_CATEGORIES = [
 const EXPENSE_KEYWORDS = [
   ["boodschappen", /albert heijn|\bah\b|jumbo|lidl|aldi|\bplus\b|coop|nettorama|dirk|vomar|\bspar\b|ekoplaza|makro|markt|kruidvat/i],
   ["vervoer", /shell|esso|\bbp\b|total|tango|tinq|parkeren|\bns\b|ov-?chipkaart|uber|brandstoffen|tankstation/i],
-  ["wonen", /\bvve\b|hypotheek|\bhuur\b|energiedirect|eneco|vattenfall|essent|waterbedrijf|vitens|woningcorporatie/i],
+  ["wonen", /\bvve\b|hypotheek|\bhuur\b|energiedirect|eneco|vattenfall|essent|waterbedrijf|vitens|woningcorporatie|energiewacht/i],
   ["abonnementen", /netflix|spotify|videoland|disney|ziggo|\bkpn\b|telfort|vodafone|t-mobile|youfone|simpel|amazon prime/i],
-  ["gezondheid", /apotheek|huisarts|tandarts|zorgverzekeraar|zilveren kruis|\bcz\b|\bvgz\b|menzis|fysio/i],
+  ["gezondheid", /apotheek|huisarts|tandarts|zorgverzekeraar|zilveren kruis|\bcz\b|\bvgz\b|menzis|fysio|zekur|unive/i],
   ["horeca", /cafe|café|restaurant|mcdonald|\bkfc\b|pathe|bioscoop|domino|thuisbezorgd|deliveroo|sumup/i],
   ["kleding", /h&m|zara|primark|wehkamp|zalando|bijenkorf|c&a\b/i],
+  ["kinderopvang", /kinderopvang|kinderdagverblijf|peuterspeelzaal|\bbso\b/i],
+  ["alimentatie", /alimentatie/i],
 ];
 
 const INCOME_KEYWORDS = [
