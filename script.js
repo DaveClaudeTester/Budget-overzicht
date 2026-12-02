@@ -267,7 +267,13 @@ function populateAccountOptions() {
     return;
   }
   accountInput.classList.remove("hidden");
-  accountInput.innerHTML = labels.map((l) => `<option value="${l}">${l}</option>`).join("");
+  accountInput.innerHTML = "";
+  labels.forEach((l) => {
+    const option = document.createElement("option");
+    option.value = l;
+    option.textContent = l;
+    accountInput.appendChild(option);
+  });
 }
 
 function renderBudgetForm() {
