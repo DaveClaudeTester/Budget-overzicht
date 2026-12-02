@@ -3,6 +3,7 @@ import {
   getFirestore,
   doc,
   setDoc,
+  deleteDoc,
   onSnapshot,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -37,6 +38,7 @@ const totalBalanceEl = document.getElementById("total-balance");
 const syncCodeValueEl = document.getElementById("sync-code-value");
 const copySyncCodeButton = document.getElementById("copy-sync-code");
 const toggleJoinButton = document.getElementById("toggle-join");
+const rotateSyncCodeButton = document.getElementById("rotate-sync-code");
 const syncJoinPanel = document.getElementById("sync-join");
 const joinCodeInput = document.getElementById("join-code-input");
 const joinCodeButton = document.getElementById("join-code-button");
@@ -613,6 +615,41 @@ joinCodeButton.addEventListener("click", () => {
   joinCodeInput.value = "";
   syncJoinPanel.classList.add("hidden");
   listenToSync(syncCode);
+});
+
+rotateSyncCodeButton.addEventListener("click", async () => {
+  const confirmed = confirm(
+    "Dit maakt een nieuwe, geheime sync-code aan met al je huidige gegevens, en verwijdert daarna de oude code. " +
+    "De oude code werkt dan niet meer — koppel je andere apparaten opnieuw met de nieuwe code. Doorgaan?"
+  );
+  if (!confirmed) return;
+
+  const oldCode = syncCode;
+  const newCode = generateSyncCode();
+
+  rotateSyncCodeButton.disabled = true;
+  syncStatusEl.textContent = "Nieuwe code aanmaken…";
+
+  try {
+    if (unsubscribeSync) {
+      unsubscribeSync();
+      unsubscribeSync = null;
+    }
+
+    await setDoc(doc(db, "budgets", newCode), { transactions, budget, accountLabels, updatedAt: Date.now() });
+    await deleteDoc(doc(db, "budgets", oldCode));
+
+    syncCode = newCode;
+    localStorage.setItem(SYNC_CODE_KEY, syncCode);
+    listenToSync(syncCode);
+
+    alert(`Klaar! Je nieuwe sync-code is: ${newCode}\n\nGebruik deze code om je andere apparaten opnieuw te koppelen (via "Koppelen").`);
+  } catch (error) {
+    console.error("Code verversen mislukt:", error);
+    syncStatusEl.textContent = "Nieuwe code aanmaken mislukt — probeer het nogmaals";
+  } finally {
+    rotateSyncCodeButton.disabled = false;
+  }
 });
 
 toggleBudgetButton.addEventListener("click", () => {
