@@ -55,6 +55,7 @@ const budgetForm = document.getElementById("budget-form");
 
 const accountFilterEl = document.getElementById("account-filter");
 const accountInput = document.getElementById("account");
+const internalInput = document.getElementById("internal-transfer");
 
 const EXPENSE_CATEGORIES = [
   { id: "boodschappen", label: "Boodschappen", color: "#2a78d6" },
@@ -65,7 +66,6 @@ const EXPENSE_CATEGORIES = [
   { id: "horeca", label: "Horeca & uitjes", color: "#008300" },
   { id: "kleding", label: "Kleding & shopping", color: "#4a3aa7" },
   { id: "kinderopvang", label: "Kinderopvang", color: "#7c5e3c" },
-  { id: "alimentatie", label: "Alimentatie/bijdrage", color: "#6b7280" },
   { id: "overig", label: "Overig", color: "#e34948" },
 ];
 
@@ -84,7 +84,6 @@ const EXPENSE_KEYWORDS = [
   ["horeca", /cafe|café|restaurant|mcdonald|\bkfc\b|pathe|bioscoop|domino|thuisbezorgd|deliveroo|sumup/i],
   ["kleding", /h&m|zara|primark|wehkamp|zalando|bijenkorf|c&a\b/i],
   ["kinderopvang", /kinderopvang|kinderdagverblijf|peuterspeelzaal|\bbso\b/i],
-  ["alimentatie", /alimentatie/i],
 ];
 
 const INCOME_KEYWORDS = [
@@ -354,6 +353,16 @@ function render() {
       meta.appendChild(accountEl);
     }
 
+    const internalLabel = document.createElement("label");
+    internalLabel.className = "tx-internal-toggle";
+    const internalCheckbox = document.createElement("input");
+    internalCheckbox.type = "checkbox";
+    internalCheckbox.checked = !!tx.internal;
+    internalCheckbox.addEventListener("change", () => updateInternal(tx.id, internalCheckbox.checked));
+    internalLabel.appendChild(internalCheckbox);
+    internalLabel.appendChild(document.createTextNode("Interne overboeking"));
+    meta.appendChild(internalLabel);
+
     info.appendChild(description);
     info.appendChild(meta);
 
@@ -361,7 +370,7 @@ function render() {
     right.className = "tx-right";
 
     const amount = document.createElement("span");
-    amount.className = `tx-amount ${tx.type}`;
+    amount.className = `tx-amount ${tx.type}${tx.internal ? " internal" : ""}`;
     const sign = tx.type === "income" ? "+" : "-";
     amount.textContent = `${sign} ${formatCurrency(tx.amount)}`;
 
@@ -381,11 +390,13 @@ function render() {
 
   emptyMessage.classList.toggle("hidden", visible.length > 0);
 
-  const totalIncome = visible
+  const counted = visible.filter((tx) => !tx.internal);
+
+  const totalIncome = counted
     .filter((tx) => tx.type === "income")
     .reduce((sum, tx) => sum + tx.amount, 0);
 
-  const totalExpense = visible
+  const totalExpense = counted
     .filter((tx) => tx.type === "expense")
     .reduce((sum, tx) => sum + tx.amount, 0);
 
@@ -393,7 +404,7 @@ function render() {
   totalExpenseEl.textContent = formatCurrency(totalExpense);
   totalBalanceEl.textContent = formatCurrency(totalIncome - totalExpense);
 
-  renderCategoryChart(visible);
+  renderCategoryChart(counted);
 }
 
 function renderCategoryChart(sourceTransactions) {
@@ -508,7 +519,7 @@ function listenToSync(code) {
   );
 }
 
-function addTransaction(description, amount, date, type, category, account) {
+function addTransaction(description, amount, date, type, category, account, internal) {
   transactions.push({
     id: Date.now().toString(),
     description,
@@ -517,6 +528,7 @@ function addTransaction(description, amount, date, type, category, account) {
     type,
     category,
     account: account || undefined,
+    internal: internal || undefined,
   });
   persist();
 }
@@ -533,6 +545,13 @@ function updateCategory(id, categoryId) {
   persist();
 }
 
+function updateInternal(id, isInternal) {
+  const tx = transactions.find((t) => t.id === id);
+  if (!tx) return;
+  tx.internal = isInternal || undefined;
+  persist();
+}
+
 form.addEventListener("submit", (event) => {
   event.preventDefault();
 
@@ -545,7 +564,7 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
-  addTransaction(description, amount, date, type, categoryInput.value, accountInput.value);
+  addTransaction(description, amount, date, type, categoryInput.value, accountInput.value, internalInput.checked);
   form.reset();
   dateInput.value = new Date().toISOString().split("T")[0];
   populateCategoryOptions(typeInput.value);
@@ -720,6 +739,7 @@ exportExcelButton.addEventListener("click", () => {
       Categorie: getCategory(tx).label,
       Rekening: tx.account || "",
       Type: tx.type === "income" ? "Inkomsten" : "Uitgaven",
+      Intern: tx.internal ? "Ja" : "Nee",
       Bedrag: tx.type === "income" ? tx.amount : -tx.amount,
     }));
 
